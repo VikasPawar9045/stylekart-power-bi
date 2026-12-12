@@ -1,0 +1,29 @@
+-- StyleKart India | Vikas Pawar
+-- Run this query against StyleKart-Dashboard.pbix in DAX query view.
+-- These two measures are local to this query.
+
+DEFINE
+    MEASURE Orders[Eligible Orders] =
+        CALCULATE (
+            [Total Orders],
+            KEEPFILTERS ( Orders[Order_Status] IN { "Delivered", "Returned" } )
+        )
+
+    MEASURE Orders[Fit Returns] =
+        CALCULATE (
+            [Total Returns],
+            KEEPFILTERS ( Orders[Return_Reason] = "Size/Fit Issue" )
+        )
+
+EVALUATE
+    SUMMARIZECOLUMNS (
+        Products[Category],
+        "Sales (INR)", [Total Sales],
+        "Eligible orders", [Eligible Orders],
+        "All returns", [Total Returns],
+        "Fit returns", [Fit Returns],
+        "Fit returns per 100 eligible orders",
+            ROUND ( 100 * DIVIDE ( [Fit Returns], [Eligible Orders] ), 2 )
+    )
+
+ORDER BY [Fit returns] DESC, Products[Category] ASC
